@@ -1,3 +1,11 @@
+@font-face {
+  font-family: Kalam;
+  src: url("Kalam-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --paper: #fff8f1;
@@ -506,7 +514,7 @@ body {
   padding: clamp(20px, 7vw, 30px);
   color: var(--ink);
   border-radius: 4px;
-  font: normal clamp(1.3rem, 6vw, 1.63rem)/1.2 Georgia, serif;
+  font: 400 clamp(1.4rem, 6.35vw, 1.85rem)/1.2 Kalam, "Segoe Print", cursive;
   text-wrap: balance;
   text-align: center;
   transform: rotate(-2deg);
@@ -514,7 +522,7 @@ body {
 }
 .surprise:focus { outline: none; }
 .heart { display: block; margin-top: 12px; }
-.fallback-note { text-align: center; }
+.fallback-note { font: 400 1.45rem/1.2 Kalam, "Segoe Print", cursive; text-align: center; }
 @keyframes note-in {
   from { opacity: .25; transform: translate(var(--note-x, -24px), var(--note-y, 0px)) rotate(-9deg) scale(var(--note-scale, .6)); }
   to { opacity: 1; transform: rotate(-2deg); }
