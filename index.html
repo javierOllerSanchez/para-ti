@@ -3,53 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#201623">
+  <meta name="theme-color" content="#ceddca">
   <meta name="robots" content="noindex, nofollow">
   <title>Para ti</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="gift.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="gift.js?v=3" defer></script>
 </head>
 <body>
   <main class="gift" data-state="wrapped">
     <div class="stage">
       <div class="floor" aria-hidden="true"></div>
       <div class="box" aria-hidden="true">
+        <div class="case-back">
+          <div class="back-art"></div>
+          <div class="back-panels"><i></i><i></i><i></i></div>
+        </div>
         <div class="tray">
           <div class="disc"></div>
           <div class="tray-notch"></div>
         </div>
-        <div class="spine"></div>
+        <div class="edge edge-left case-spine"></div>
+        <div class="edge edge-right case-latch"></div>
+        <div class="edge edge-top"></div>
+        <div class="edge edge-bottom"></div>
         <div class="lid">
           <div class="lid-inner">
             <div class="insert"></div>
           </div>
           <div class="lid-front">
-            <span class="cover-fallback">Rayman<br>Legends Retold</span>
+            <span class="cover-fallback" hidden>Rayman<br>Legends Retold</span>
             <img class="game-art" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4084710/442a7a88ce56547b328c32a66b24f511f166f01e/library_capsule_2x.jpg" width="600" height="900" alt="" draggable="false" referrerpolicy="no-referrer">
           </div>
+          <div class="edge edge-left"></div>
+          <div class="edge edge-right"></div>
+          <div class="edge edge-top"></div>
+          <div class="edge edge-bottom"></div>
         </div>
         <div class="wrapping">
-          <div class="paper paper-left"></div>
-          <div class="paper paper-right"></div>
-          <div class="ribbon">
-            <div class="wrap-band"></div>
-            <div class="seal"><i></i></div>
+          <div class="wrapping-back paper"></div>
+          <div class="edge edge-left paper"></div>
+          <div class="edge edge-right paper"></div>
+          <div class="edge edge-top paper"></div>
+          <div class="edge edge-bottom paper"></div>
+          <div class="wrapping-front">
+            <div class="paper paper-left"></div>
+            <div class="paper paper-right"></div>
+            <div class="ribbon">
+              <div class="wrap-band"></div>
+              <div class="bow">
+                <i class="bow-tail bow-tail-left"></i>
+                <i class="bow-tail bow-tail-right"></i>
+                <i class="bow-loop bow-loop-left"></i>
+                <i class="bow-loop bow-loop-right"></i>
+                <i class="bow-knot"></i>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+      <div class="interaction" role="button" tabindex="0" aria-label="Desenvolver el regalo" aria-description="Arrastra o usa las flechas para girar la caja. Pulsa Intro o Espacio para desenvolverla."></div>
       <canvas class="particles" aria-hidden="true"></canvas>
       <p id="surprise" class="surprise" tabindex="-1" hidden>
         A las 12 de la noche, revisa tu cuenta de Steam.
         <span class="heart" role="img" aria-label="corazón">❤️</span>
       </p>
     </div>
-    <div class="controls">
-      <button class="action" type="button">Quitar el papel</button>
-      <noscript>
-        <style>.action { display: none; }</style>
-        <p>A las 12 de la noche, revisa tu cuenta de Steam. ❤️</p>
-      </noscript>
-    </div>
+    <noscript>
+      <style>.stage { display: none; }</style>
+      <p class="fallback-note">A las 12 de la noche, revisa tu cuenta de Steam. ❤️</p>
+    </noscript>
   </main>
 </body>
 </html>

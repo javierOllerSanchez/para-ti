@@ -6,32 +6,58 @@ const wrapping = document.querySelector('.wrapping');
 const lid = document.querySelector('.lid');
 const insert = document.querySelector('.insert');
 const artwork = document.querySelector('.game-art');
-const action = document.querySelector('.action');
+const coverFallback = document.querySelector('.cover-fallback');
+const interaction = document.querySelector('.interaction');
 const surprise = document.querySelector('#surprise');
 const canvas = document.querySelector('.particles');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const colors = ['#ffc6a5', '#ff859a', '#fdf0be', '#f7a16b', '#c4b0fa', '#f9adc8'];
+const colors = ['#f782a1', '#fff8ec', '#e77fa5', '#fcbed2', '#d2ab82', '#f9dee4'];
 let frame = 0;
 let burstTimer = 0;
 let phaseTimer = 0;
-let dragStart = null;
-let lastPointerAction = -Infinity;
+let drag = null;
+let yaw = -28;
+let pitch = 11;
+
+function canInteract() {
+  return gift.dataset.state === 'wrapped' || gift.dataset.state === 'ready';
+}
+
+function rotate(nextPitch, nextYaw) {
+  pitch = Math.max(-48, Math.min(48, nextPitch));
+  yaw = nextYaw;
+  box.style.setProperty('--pitch', `${pitch}deg`);
+  box.style.setProperty('--yaw', `${yaw}deg`);
+}
 
 function advance() {
-  if (gift.dataset.state === 'wrapped') {
-    gift.dataset.state = 'unwrapping';
-    action.disabled = true;
-    if (motion.matches) {
-      showCover();
-    } else {
-      phaseTimer = window.setTimeout(showCover, 820);
-    }
-    return;
-  }
-  if (gift.dataset.state !== 'ready') return;
+  if (!canInteract()) return;
 
+  const wrapped = gift.dataset.state === 'wrapped';
+  const front = wrapped ? -28 : -8;
+  const frontYaw = front + Math.round((yaw - front) / 360) * 360;
+  const needsTurn = Math.abs(yaw - frontYaw) > 54 || Math.abs(pitch) > 32;
+  rotate(wrapped ? 11 : 4, frontYaw);
+  interaction.setAttribute('aria-disabled', 'true');
+  if (needsTurn && !motion.matches) {
+    gift.dataset.state = 'positioning';
+    phaseTimer = window.setTimeout(wrapped ? unwrap : openCase, 425);
+  } else {
+    (wrapped ? unwrap : openCase)();
+  }
+}
+
+function unwrap() {
+  gift.dataset.state = 'unwrapping';
+  if (motion.matches) {
+    showCover();
+  } else {
+    phaseTimer = window.setTimeout(showCover, 820);
+  }
+}
+
+function openCase() {
   gift.dataset.state = 'opening';
-  action.disabled = true;
   if (motion.matches) {
     reveal();
     return;
@@ -45,10 +71,9 @@ function showCover() {
   clearTimeout(phaseTimer);
   wrapping.hidden = true;
   gift.dataset.state = 'ready';
-  action.textContent = 'Abrir la caja';
-  action.setAttribute('aria-label', 'Abrir la caja de Rayman Legends Retold');
-  action.disabled = false;
-  action.focus({ preventScroll: true });
+  interaction.setAttribute('aria-label', 'Abrir la caja de Rayman Legends Retold');
+  interaction.setAttribute('aria-description', 'Arrastra o usa las flechas para girar la caja. Pulsa Intro o Espacio para abrirla.');
+  interaction.removeAttribute('aria-disabled');
 }
 
 function reveal() {
@@ -60,7 +85,7 @@ function reveal() {
   surprise.style.setProperty('--note-y', `${origin.top + origin.height / 2 - bounds.top - bounds.height / 2}px`);
   surprise.style.setProperty('--note-scale', Math.min(1, origin.width / Math.min(288, bounds.width)));
   gift.dataset.state = 'open';
-  action.hidden = true;
+  interaction.hidden = true;
   surprise.hidden = false;
   surprise.focus({ preventScroll: true });
 }
@@ -141,35 +166,57 @@ function burst() {
   frame = requestAnimationFrame(draw);
 }
 
-for (const target of [action, box]) {
-  target.addEventListener('click', event => {
-    if (event.detail === 0 || performance.now() - lastPointerAction > 400) advance();
-  });
+interaction.addEventListener('pointerdown', event => {
+  if (!canInteract() || !event.isPrimary || event.button !== 0) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, pitch, yaw, moved: false };
+  interaction.setPointerCapture(event.pointerId);
+});
+interaction.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+  drag.moved = true;
+  box.dataset.dragging = '';
+  rotate(drag.pitch - dy * .46, drag.yaw + dx * .98);
+});
+function endDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  const tap = event.type === 'pointerup' && !drag.moved &&
+    Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8;
+  drag = null;
+  delete box.dataset.dragging;
+  if (tap) advance();
 }
-action.addEventListener('pointerup', event => {
-  if (event.pointerType !== 'touch' || !event.isPrimary) return;
-  if (!action.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
-  lastPointerAction = performance.now();
-  advance();
+interaction.addEventListener('pointerup', endDrag);
+interaction.addEventListener('pointercancel', endDrag);
+interaction.addEventListener('lostpointercapture', endDrag);
+interaction.addEventListener('click', event => {
+  if (event.detail === 0 && !drag) advance();
 });
-box.addEventListener('pointerdown', event => {
-  if ((gift.dataset.state === 'wrapped' || gift.dataset.state === 'ready') && event.isPrimary && event.button === 0) {
-    dragStart = { id: event.pointerId, x: event.clientX };
-    box.setPointerCapture(event.pointerId);
+interaction.addEventListener('keydown', event => {
+  if (!canInteract()) return;
+  switch (event.key) {
+    case 'Enter':
+    case ' ':
+      if (!event.repeat) advance();
+      break;
+    case 'ArrowLeft':
+      rotate(pitch, yaw - 26);
+      break;
+    case 'ArrowRight':
+      rotate(pitch, yaw + 26);
+      break;
+    case 'ArrowUp':
+      rotate(pitch - 17, yaw);
+      break;
+    case 'ArrowDown':
+      rotate(pitch + 17, yaw);
+      break;
+    default:
+      return;
   }
-});
-box.addEventListener('pointerup', event => {
-  if (dragStart?.id !== event.pointerId) return;
-  const distance = Math.abs(event.clientX - dragStart.x);
-  dragStart = null;
-  const pullingPaper = distance >= 30 && gift.dataset.state === 'wrapped';
-  const tappingBox = distance < 30 && event.pointerType === 'touch';
-  if (!pullingPaper && !tappingBox) return;
-  lastPointerAction = performance.now();
-  advance();
-});
-box.addEventListener('pointercancel', () => {
-  dragStart = null;
+  event.preventDefault();
 });
 wrapping.addEventListener('animationend', event => {
   if (event.animationName === 'peel-right') showCover();
@@ -177,10 +224,12 @@ wrapping.addEventListener('animationend', event => {
 lid.addEventListener('transitionend', event => {
   if (event.target === lid && event.propertyName === 'transform') reveal();
 });
-artwork.addEventListener('error', () => {
+function showCoverFallback() {
   artwork.hidden = true;
-});
-if (artwork.complete && !artwork.naturalWidth) artwork.hidden = true;
+  coverFallback.hidden = false;
+}
+artwork.addEventListener('error', showCoverFallback);
+if (artwork.complete && !artwork.naturalWidth) showCoverFallback();
 
 motion.addEventListener('change', () => {
   if (!motion.matches) return;
