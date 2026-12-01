@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#201623">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Para ti</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="gift.js" defer></script>
+</head>
+<body>
+  <main class="gift" data-state="closed">
+    <header class="intro">
+      <h1>Tengo algo<br> para <em>ti.</em></h1>
+    </header>
+    <div class="stage">
+      <div class="floor" aria-hidden="true"></div>
+      <div class="light" aria-hidden="true"></div>
+      <div class="box" aria-hidden="true">
+        <div class="tray">
+          <div class="disc"></div>
+          <div class="tray-notch"></div>
+        </div>
+        <div class="spine"></div>
+        <div class="lid">
+          <div class="lid-inner"></div>
+          <div class="lid-front">
+            <div class="cover-design">
+              <i class="orbit orbit-one"></i>
+              <i class="orbit orbit-two"></i>
+              <i class="orbit orbit-three"></i>
+              <i class="cover-star"></i>
+              <i class="cover-star star-small"></i>
+              <i class="cover-star star-tiny"></i>
+            </div>
+            <div class="wrap-band"></div>
+            <div class="seal"><i></i></div>
+            <div class="foil"></div>
+          </div>
+        </div>
+      </div>
+      <canvas class="particles" aria-hidden="true"></canvas>
+      <section id="surprise" class="surprise" aria-labelledby="gift-title" hidden>
+        <img class="game-art" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4084710/4fc23980ce04f33d7dc91bf38d74591ec00015cb/header.jpg?t=1796058729" width="460" height="215" alt="" referrerpolicy="no-referrer">
+        <div class="note">
+          <h2 id="gift-title" tabindex="-1">Rayman Legends Retold</h2>
+          <p>Me acordé de la ilusión que te hacía el nuevo Rayman. Así que aquí lo tienes.</p>
+          <p>Cuando quieras, echamos una partida.</p>
+          <a class="action action-steam" href="https://store.steampowered.com/app/4084710/Rayman_Legends_Retold/">Ver en Steam</a>
+        </div>
+      </section>
+    </div>
+    <div class="controls">
+      <button class="action action-open" type="button" aria-controls="surprise" aria-expanded="false">Abrir regalo</button>
+      <button class="replay" type="button" hidden>Volver a abrir</button>
+      <noscript><p>Activa JavaScript para abrir la caja.</p></noscript>
+    </div>
+  </main>
+</body>
+</html>
