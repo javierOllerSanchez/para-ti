@@ -7,7 +7,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --paper: #fff8f1;
   --ink: #332a32;
   --case-ink: #172f32;
